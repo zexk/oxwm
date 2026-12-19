@@ -778,6 +778,11 @@ pub const WindowManager = struct {
                 current_bar = bar.next;
             }
 
+            // The tick and bar drawing make round trips that can read new events
+            // off the socket into Xlib's queue. poll() would then sleep the full
+            // timeout with a key press waiting, so flush and check the queue first.
+            if (xlib.XEventsQueued(self.display.handle, xlib.QueuedAfterFlush) > 0) continue;
+
             fds[1].fd = if (self.gestures) |gestures| gestures.fd else -1;
             const poll_timeout: i32 = if (self.scroll_animation.isActive()) 16 else 1000;
             _ = std.posix.poll(&fds, poll_timeout) catch 0;
