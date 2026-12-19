@@ -1460,10 +1460,27 @@ fn extractSpawnCommand(state: *c.lua_State, idx: c_int) ?[]const u8 {
         }
     }
 
-    _ = c.lua_rawgeti(state, idx, 1);
-    const first_elem = getLuaString(state, -1);
-    c.lua_settop(state, -2);
-    return first_elem;
+    // An argv table: single-quote each element into one sh command line.
+    const cfg = config orelse return null;
+    const alloc = cfg.string_arena.allocator();
+    var buf: std.ArrayListUnmanaged(u8) = .empty;
+    var i: c_int = 1;
+    while (i <= @as(c_int, @intCast(len))) : (i += 1) {
+        _ = c.lua_rawgeti(state, idx, i);
+        const arg = getLuaString(state, -1);
+        c.lua_settop(state, -2);
+        const a = arg orelse return null;
+        if (i > 1) buf.append(alloc, ' ') catch return null;
+        buf.append(alloc, '\'') catch return null;
+        for (a) |ch| {
+            if (ch == '\'')
+                buf.appendSlice(alloc, "'\\''") catch return null
+            else
+                buf.append(alloc, ch) catch return null;
+        }
+        buf.append(alloc, '\'') catch return null;
+    }
+    return buf.items;
 }
 
 fn getLuaString(state: *c.lua_State, idx: c_int) ?[]const u8 {
