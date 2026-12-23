@@ -250,6 +250,7 @@ Default keybindings (fully customizable in `~/.config/oxwm/config.lua`):
   - Custom colors, update intervals, and underlines
   - Click-to-switch tags
   - Multi-monitor support (one bar per monitor)
+- **External Panels** reserve screen space with `_NET_WM_STRUT_PARTIAL` or `_NET_WM_STRUT`
 - **Advanced Window Management**
   - Window focus cycling through stack
   - Fullscreen mode

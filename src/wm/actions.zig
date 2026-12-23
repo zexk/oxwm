@@ -4,6 +4,7 @@ const client_mod = @import("../client.zig");
 const config_mod = @import("../config/config.zig");
 const lua = @import("../config/lua.zig");
 const core = @import("core.zig");
+const docks = @import("docks.zig");
 const tiling = @import("../layouts/tiling.zig");
 const monitor_mod = @import("../monitor.zig");
 const bar_mod = @import("../bar/bar.zig");
@@ -205,17 +206,10 @@ pub fn updateBarVisibility(monitor: *Monitor, wm: *WindowManager) void {
 
     if (monitor.show_bar) {
         _ = xlib.XMapWindow(wm.display.handle, bar.window);
-        monitor.win_h -= bar.height;
-        if (std.mem.eql(u8, wm.config.bar_position, "top")) {
-            monitor.win_y += bar.height;
-        }
     } else {
         _ = xlib.XUnmapWindow(wm.display.handle, bar.window);
-        monitor.win_h += bar.height;
-        if (std.mem.eql(u8, wm.config.bar_position, "top")) {
-            monitor.win_y -= bar.height;
-        }
     }
+    docks.updateWorkArea(monitor, wm);
 }
 
 pub fn toggleBar(wm: *WindowManager) void {

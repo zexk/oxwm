@@ -18,6 +18,9 @@ pub const Atoms = struct {
     net_active_window: xlib.Atom,
     net_wm_window_type: xlib.Atom,
     net_wm_window_type_dialog: xlib.Atom,
+    net_wm_window_type_dock: xlib.Atom,
+    net_wm_strut: xlib.Atom,
+    net_wm_strut_partial: xlib.Atom,
     net_client_list: xlib.Atom,
 
     /// Intern all atoms and set up the EWMH check window on `root`.
@@ -50,6 +53,9 @@ pub const Atoms = struct {
             .net_active_window = intern(display, "_NET_ACTIVE_WINDOW"),
             .net_wm_window_type = intern(display, "_NET_WM_WINDOW_TYPE"),
             .net_wm_window_type_dialog = intern(display, "_NET_WM_WINDOW_TYPE_DIALOG"),
+            .net_wm_window_type_dock = intern(display, "_NET_WM_WINDOW_TYPE_DOCK"),
+            .net_wm_strut = intern(display, "_NET_WM_STRUT"),
+            .net_wm_strut_partial = intern(display, "_NET_WM_STRUT_PARTIAL"),
             .net_client_list = intern(display, "_NET_CLIENT_LIST"),
         };
 
@@ -72,6 +78,9 @@ pub const Atoms = struct {
             atoms.net_active_window,
             atoms.net_wm_window_type,
             atoms.net_wm_window_type_dialog,
+            atoms.net_wm_window_type_dock,
+            atoms.net_wm_strut,
+            atoms.net_wm_strut_partial,
             atoms.net_client_list,
         };
         _ = xlib.XChangeProperty(display, root, atoms.net_supported, xlib.XA_ATOM, 32, xlib.PropModeReplace, @ptrCast(&net_atoms), net_atoms.len);

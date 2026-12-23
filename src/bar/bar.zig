@@ -88,10 +88,8 @@ pub const Bar = struct {
 
         if (std.mem.eql(u8, config.bar_position, "top")) {
             bar_y = monitor.mon_y;
-            monitor.win_y = monitor.mon_y + bar_height;
         } else if (std.mem.eql(u8, config.bar_position, "bottom")) {
             bar_y = monitor.mon_y + monitor.mon_h - bar_height;
-            monitor.win_y = monitor.mon_y;
         } else {
             return null;
         }
@@ -157,7 +155,6 @@ pub const Bar = struct {
         };
 
         monitor.bar_win = window;
-        monitor.win_h = monitor.mon_h - bar_height;
 
         return bar;
     }

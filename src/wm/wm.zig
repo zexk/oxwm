@@ -7,6 +7,7 @@ const atoms_mod = @import("../x11/atoms.zig");
 const chord_mod = @import("../keyboard/chord.zig");
 const monitor_mod = @import("../monitor.zig");
 const client_mod = @import("../client.zig");
+const docks_mod = @import("docks.zig");
 const bar_mod = @import("../bar/bar.zig");
 const blocks_mod = @import("../bar/blocks/blocks.zig");
 const config_mod = @import("../config/config.zig");
@@ -125,6 +126,9 @@ pub const WindowManager = struct {
     /// Head of the linked list of status bars (one per monitor).
     bars: ?*Bar,
 
+    /// Mapped panels, which reserve screen space through struts.
+    docks: std.ArrayList(docks_mod.Dock) = .empty,
+
     chord: ChordState,
 
     overlay: ?*overlay_mod.KeybindOverlay,
@@ -217,6 +221,7 @@ pub const WindowManager = struct {
 
         bar_mod.destroyBars(self.bars, self.display.handle);
         self.bars = null;
+        self.docks.deinit(self.allocator);
 
         if (self.overlay) |o| {
             o.deinit(self.allocator);
@@ -526,6 +531,7 @@ pub const WindowManager = struct {
                 self.config,
                 is_first_bar and want_systray,
             ) orelse {
+                docks_mod.updateWorkArea(monitor, self);
                 current_monitor = monitor.next;
                 continue;
             };
@@ -543,6 +549,9 @@ pub const WindowManager = struct {
                 self.bars = bar;
             }
             last_bar = bar;
+
+            if (!monitor.show_bar) _ = xlib.XUnmapWindow(self.display.handle, bar.window);
+            docks_mod.updateWorkArea(monitor, self);
 
             std.debug.print("bar created for monitor {d}\n", .{monitor.num});
             current_monitor = monitor.next;
@@ -684,6 +693,8 @@ pub const WindowManager = struct {
             if (xlib.XGetWindowAttributes(self.display.handle, children[index], &window_attrs) == 0) {
                 continue;
             }
+            if (window_attrs.map_state == IsViewable and
+                docks_mod.adopt(children[index], window_attrs.override_redirect != 0, self)) continue;
             if (window_attrs.override_redirect != 0) continue;
 
             var trans: xlib.Window = 0;
@@ -700,6 +711,7 @@ pub const WindowManager = struct {
             if (xlib.XGetWindowAttributes(self.display.handle, children[index], &window_attrs) == 0) {
                 continue;
             }
+            if (docks_mod.isDock(children[index], self)) continue;
             var trans: xlib.Window = 0;
             if (xlib.XGetTransientForHint(self.display.handle, children[index], &trans) != 0) {
                 if (window_attrs.map_state == IsViewable or self.getState(children[index]) == IconicState) {

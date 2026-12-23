@@ -4,6 +4,7 @@ const actions = @import("actions.zig");
 const bar_mod = @import("../bar/bar.zig");
 const client_mod = @import("../client.zig");
 const core = @import("core.zig");
+const docks = @import("docks.zig");
 const tiling = @import("../layouts/tiling.zig");
 const monitor_mod = @import("../monitor.zig");
 const wm_mod = @import("wm.zig");
@@ -57,6 +58,11 @@ fn handleMapRequest(event: *xlib.XMapRequestEvent, wm: *WindowManager) void {
         return;
     }
     if (client_mod.windowToClient(wm.monitors, event.window) != null) {
+        return;
+    }
+
+    if (docks.adopt(event.window, false, wm)) {
+        _ = xlib.XMapWindow(wm.display.handle, event.window);
         return;
     }
 
@@ -341,6 +347,8 @@ fn handleDestroyNotify(event: *xlib.XDestroyWindowEvent, wm: *WindowManager) voi
         }
     }
 
+    if (docks.release(event.window, wm)) return;
+
     const client = client_mod.windowToClient(wm.monitors, event.window) orelse return;
     std.debug.print("destroy_notify: window=0x{x}\n", .{event.window});
     core.unmanage(client, true, wm);
@@ -353,6 +361,8 @@ fn handleUnmapNotify(event: *xlib.XUnmapEvent, wm: *WindowManager) void {
             return;
         }
     }
+
+    if (docks.release(event.window, wm)) return;
 
     const client = client_mod.windowToClient(wm.monitors, event.window) orelse return;
     std.debug.print("unmap_notify: window=0x{x}\n", .{event.window});
@@ -407,6 +417,8 @@ fn handleMotionNotify(event: *xlib.XMotionEvent, wm: *WindowManager) void {
 }
 
 fn handlePropertyNotify(event: *xlib.XPropertyEvent, wm: *WindowManager) void {
+    if (docks.handleProperty(event.window, event.atom, wm)) return;
+
     if (event.state == xlib.PropertyDelete) {
         return;
     }
@@ -466,6 +478,11 @@ fn handleMapNotify(event: *xlib.c.XMapEvent, wm: *WindowManager) void {
         if (tray.handleMapNotify(event.window)) {
             wm.invalidateBars();
         }
+    }
+
+    // Override-redirect panels never send a map request.
+    if (event.event == wm.display.root and event.override_redirect != 0) {
+        _ = docks.adopt(event.window, true, wm);
     }
 }
 
