@@ -39,6 +39,8 @@ pub const Client = struct {
     stack_next: ?*Client = null,
     monitor: ?*Monitor = null,
     window: xlib.Window = 0,
+    /// Last _NET_WM_DESKTOP written to the window.
+    published_desktop: ?u32 = null,
 };
 
 /// Initialises a new `Client` for the given X window.

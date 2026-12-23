@@ -24,6 +24,7 @@ const gesture_mod = @import("../input/gesture.zig");
 pub const core = @import("core.zig");
 pub const actions = @import("actions.zig");
 pub const handlers = @import("handlers.zig");
+const ewmh = @import("ewmh.zig");
 
 const Display = display_mod.Display;
 const Atoms = atoms_mod.Atoms;
@@ -128,6 +129,7 @@ pub const WindowManager = struct {
 
     /// Mapped panels, which reserve screen space through struts.
     docks: std.ArrayList(docks_mod.Dock) = .empty,
+    published: ewmh.Published = .{},
 
     chord: ChordState,
 
@@ -193,6 +195,7 @@ pub const WindowManager = struct {
         wm.setupBars();
         wm.setupOverlay();
         wm.syncGestures();
+        ewmh.publishNames(&wm);
 
         return wm;
     }
@@ -523,6 +526,12 @@ pub const WindowManager = struct {
         const want_systray = configHasSystray(self.config);
 
         while (current_monitor) |monitor| {
+            monitor.bar_win = 0;
+            if (!self.config.bar_enabled) {
+                docks_mod.updateWorkArea(monitor, self);
+                current_monitor = monitor.next;
+                continue;
+            }
             const bar = Bar.create(
                 self.allocator,
                 self.display.handle,
@@ -790,6 +799,8 @@ pub const WindowManager = struct {
                 current_bar = bar.next;
             }
 
+            ewmh.publish(self);
+
             // The tick and bar drawing make round trips that can read new events
             // off the socket into Xlib's queue. poll() would then sleep the full
             // timeout with a key press waiting, so flush and check the queue first.
@@ -818,7 +829,11 @@ pub const WindowManager = struct {
         self.config.rules.clearRetainingCapacity();
         self.config.blocks.clearRetainingCapacity();
 
+        // Dropping set_enabled(false) from the config brings the bar back.
+        self.config.bar_enabled = true;
+
         loadFn(self);
+        ewmh.publishNames(self);
 
         var mon = self.monitors;
         while (mon) |m| : (mon = m.next) {
@@ -830,6 +845,10 @@ pub const WindowManager = struct {
         self.bars = null;
         self.setupBars();
         self.rebuildBarBlocks();
+
+        // The bar may have come, gone or changed size.
+        mon = self.monitors;
+        while (mon) |m| : (mon = m.next) core.arrange(m, self);
 
         self.grabKeybinds();
     }

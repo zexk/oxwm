@@ -22,6 +22,13 @@ pub const Atoms = struct {
     net_wm_strut: xlib.Atom,
     net_wm_strut_partial: xlib.Atom,
     net_client_list: xlib.Atom,
+    net_number_of_desktops: xlib.Atom,
+    net_desktop_names: xlib.Atom,
+    net_current_desktop: xlib.Atom,
+    net_wm_desktop: xlib.Atom,
+
+    utf8_string: xlib.Atom,
+    oxwm_tags: xlib.Atom,
 
     /// Intern all atoms and set up the EWMH check window on `root`.
     ///
@@ -57,15 +64,20 @@ pub const Atoms = struct {
             .net_wm_strut = intern(display, "_NET_WM_STRUT"),
             .net_wm_strut_partial = intern(display, "_NET_WM_STRUT_PARTIAL"),
             .net_client_list = intern(display, "_NET_CLIENT_LIST"),
-        };
+            .net_number_of_desktops = intern(display, "_NET_NUMBER_OF_DESKTOPS"),
+            .net_desktop_names = intern(display, "_NET_DESKTOP_NAMES"),
+            .net_current_desktop = intern(display, "_NET_CURRENT_DESKTOP"),
+            .net_wm_desktop = intern(display, "_NET_WM_DESKTOP"),
 
-        const utf8_string = intern(display, "UTF8_STRING");
+            .utf8_string = intern(display, "UTF8_STRING"),
+            .oxwm_tags = intern(display, "_OXWM_TAGS"),
+        };
 
         // Create the EWMH check window.
         var check_win = xlib.XCreateSimpleWindow(display, root, 0, 0, 1, 1, 0, 0, 0);
 
         _ = xlib.XChangeProperty(display, check_win, atoms.net_wm_check, xlib.XA_WINDOW, 32, xlib.PropModeReplace, @ptrCast(&check_win), 1);
-        _ = xlib.XChangeProperty(display, check_win, atoms.net_wm_name, utf8_string, 8, xlib.PropModeReplace, "oxwm", 4);
+        _ = xlib.XChangeProperty(display, check_win, atoms.net_wm_name, atoms.utf8_string, 8, xlib.PropModeReplace, "oxwm", 4);
         _ = xlib.XChangeProperty(display, root, atoms.net_wm_check, xlib.XA_WINDOW, 32, xlib.PropModeReplace, @ptrCast(&check_win), 1);
 
         // Advertise supported EWMH hints on the root window.
@@ -82,6 +94,10 @@ pub const Atoms = struct {
             atoms.net_wm_strut,
             atoms.net_wm_strut_partial,
             atoms.net_client_list,
+            atoms.net_number_of_desktops,
+            atoms.net_desktop_names,
+            atoms.net_current_desktop,
+            atoms.net_wm_desktop,
         };
         _ = xlib.XChangeProperty(display, root, atoms.net_supported, xlib.XA_ATOM, 32, xlib.PropModeReplace, @ptrCast(&net_atoms), net_atoms.len);
 

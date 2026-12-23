@@ -200,6 +200,7 @@ pub const Config = struct {
 
     terminal: []const u8 = "st",
     font: []const u8 = "monospace:size=10",
+    bar_enabled: bool = true,
     bar_position: []const u8 = "top",
     tags: [12][]const u8 = .{ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" },
     tag_count: u32 = 9,

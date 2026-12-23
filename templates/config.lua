@@ -198,6 +198,9 @@ oxwm.rule.add({ instance = "gimp", floating = true })
 -- Font configuration
 oxwm.bar.set_font(bar_font)
 
+-- Turn the bar off to use an external panel instead
+-- oxwm.bar.set_enabled(false)
+
 -- Position configuration (top/bottom, top is default)
 -- oxwm.bar.set_position("bottom")
 

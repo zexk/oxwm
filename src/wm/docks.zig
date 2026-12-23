@@ -112,6 +112,9 @@ fn refresh(dock: *Dock, wm: *WindowManager) void {
             changes.sibling = bar.window;
             changes.stack_mode = xlib.c.Above;
             _ = xlib.XConfigureWindow(wm.display.handle, dock.window, xlib.c.CWSibling | xlib.c.CWStackMode, &changes);
+        } else {
+            // Arranging puts the tiled windows below this again.
+            _ = xlib.c.XLowerWindow(wm.display.handle, dock.window);
         }
     }
     updateAll(wm);

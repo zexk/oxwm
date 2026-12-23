@@ -314,6 +314,9 @@ fn registerBarModule(state: *c.lua_State) void {
     c.lua_pushcfunction(state, luaBarSetSchemeUrgent);
     c.lua_setfield(state, -2, "set_scheme_urgent");
 
+    c.lua_pushcfunction(state, luaBarSetEnabled);
+    c.lua_setfield(state, -2, "set_enabled");
+
     c.lua_pushcfunction(state, luaBarSetHideVacantTags);
     c.lua_setfield(state, -2, "set_hide_vacant_tags");
 
@@ -1102,6 +1105,13 @@ fn luaBarSetSchemeUrgent(state: ?*c.lua_State) callconv(.c) c_int {
     const cfg = config orelse return 0;
     const s = state orelse return 0;
     cfg.scheme_urgent = parseScheme(s);
+    return 0;
+}
+
+fn luaBarSetEnabled(state: ?*c.lua_State) callconv(.c) c_int {
+    const cfg = config orelse return 0;
+    const s = state orelse return 0;
+    cfg.bar_enabled = c.lua_toboolean(s, 1) != 0;
     return 0;
 }
 

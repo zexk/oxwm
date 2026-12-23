@@ -122,6 +122,7 @@ pub fn unmanage(client: *Client, destroyed: bool, wm: *WindowManager) void {
 
     if (!destroyed) {
         setClientState(client, window_manager.WithdrawnState, wm);
+        _ = xlib.XDeleteProperty(wm.display.handle, client.window, wm.atoms.net_wm_desktop);
     }
 
     var next_focus: ?*Client = null;
@@ -249,12 +250,16 @@ pub fn restack(monitor: *Monitor, wm: *WindowManager) void {
         var window_changes: xlib.c.XWindowChanges = undefined;
         window_changes.stack_mode = xlib.c.Below;
         window_changes.sibling = monitor.bar_win;
+        // Without a bar the first window goes to the bottom of the stack.
+        var mask: c_uint = xlib.c.CWStackMode;
+        if (monitor.bar_win != 0) mask |= xlib.c.CWSibling;
 
         var current = monitor.stack;
         while (current) |client| {
             if (!client.is_floating and client_mod.isVisible(client)) {
-                _ = xlib.c.XConfigureWindow(wm.display.handle, client.window, xlib.c.CWSibling | xlib.c.CWStackMode, &window_changes);
+                _ = xlib.c.XConfigureWindow(wm.display.handle, client.window, mask, &window_changes);
                 window_changes.sibling = client.window;
+                mask |= xlib.c.CWSibling;
             }
             current = client.stack_next;
         }

@@ -5,6 +5,7 @@ const bar_mod = @import("../bar/bar.zig");
 const client_mod = @import("../client.zig");
 const core = @import("core.zig");
 const docks = @import("docks.zig");
+const ewmh = @import("ewmh.zig");
 const tiling = @import("../layouts/tiling.zig");
 const monitor_mod = @import("../monitor.zig");
 const wm_mod = @import("wm.zig");
@@ -306,6 +307,11 @@ fn handleClientMessage(event: *xlib.XClientMessageEvent, wm: *WindowManager) voi
             wm.invalidateBars();
             return;
         }
+    }
+
+    if (event.message_type == wm.atoms.net_current_desktop) {
+        ewmh.handleViewRequest(event, wm);
+        return;
     }
 
     const client = client_mod.windowToClient(wm.monitors, event.window) orelse return;

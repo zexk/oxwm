@@ -250,7 +250,11 @@ Default keybindings (fully customizable in `~/.config/oxwm/config.lua`):
   - Custom colors, update intervals, and underlines
   - Click-to-switch tags
   - Multi-monitor support (one bar per monitor)
-- **External Panels** reserve screen space with `_NET_WM_STRUT_PARTIAL` or `_NET_WM_STRUT`
+- **External Panels**
+  - Reserve screen space with `_NET_WM_STRUT_PARTIAL` or `_NET_WM_STRUT`
+  - Replace the built-in bar with `oxwm.bar.set_enabled(false)`
+  - Tag state through EWMH desktops, and per monitor in `_OXWM_TAGS` on the root window: x, y, viewed, occupied and urgent tag bitmasks for each monitor
+  - Switch tags with a `_NET_CURRENT_DESKTOP` message; `data[2]` picks the monitor, counted from 1
 - **Advanced Window Management**
   - Window focus cycling through stack
   - Fullscreen mode

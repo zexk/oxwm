@@ -78,6 +78,7 @@
       ${concatMapStringsSep ",\n" blockToLua cfg.bar.blocks}
     };
     oxwm.bar.set_blocks(blocks)
+    oxwm.bar.set_enabled(${boolToString cfg.bar.enable})
     oxwm.bar.set_font("${cfg.bar.font}")
     oxwm.bar.set_scheme_normal(${concatMapStringsSep ", " (c: ''"#${c}"'') cfg.bar.unoccupiedScheme})
     oxwm.bar.set_scheme_occupied(${concatMapStringsSep ", " (c: ''"#${c}"'') cfg.bar.occupiedScheme})
@@ -302,6 +303,11 @@ in {
           type = types.str;
           default = "monospace 10";
           description = "The font displayed on the bar";
+        };
+        enable = mkOption {
+          type = types.bool;
+          default = true;
+          description = "Whether to show the built-in bar. Turn it off to use an external panel";
         };
         hideVacantTags = mkOption {
           type = types.bool;

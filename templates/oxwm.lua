@@ -412,6 +412,10 @@ function oxwm.bar.set_scheme_selected(foreground, background, underline) end
 ---@param underline string|integer Underline color
 function oxwm.bar.set_scheme_urgent(foreground, background, underline) end
 
+---Show the built-in bar. Turn it off to use an external panel; the systray goes with it
+---@param enabled boolean Whether to create the bar (default true)
+function oxwm.bar.set_enabled(enabled) end
+
 ---Hide tags that have no windows and are not currently selected
 ---@param hide boolean Whether to hide vacant tags
 function oxwm.bar.set_hide_vacant_tags(hide) end
